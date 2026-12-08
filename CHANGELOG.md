@@ -1,3 +1,9 @@
+## 0.1.10
+
+* Use `package:material_ui` instead of the deprecated
+  `package:flutter/material.dart` import. Minimum SDK is now Flutter
+  `>=3.47.0` / Dart `^3.13.0`. Apps on an older Flutter stay on 0.1.9.
+
 ## 0.1.9
 
 * Add `enableLandscapeFullscreen` on `FeedPlayer` / `EpisodePlayer` and the

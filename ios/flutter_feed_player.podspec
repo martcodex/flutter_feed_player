@@ -1,6 +1,6 @@
 Pod::Spec.new do |s|
   s.name             = 'flutter_feed_player'
-  s.version          = '0.1.8'
+  s.version          = '0.1.10'
   s.summary          = 'Picture in picture for flutter_feed_player.'
   s.description      = s.summary
   s.homepage         = 'https://github.com/martcodex/flutter_feed_player'

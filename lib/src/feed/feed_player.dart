@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'feed_player_chrome.dart';
 import 'feed_player_controller.dart';

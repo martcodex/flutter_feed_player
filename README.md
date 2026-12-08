@@ -4,6 +4,55 @@ Vertical **short-video feed** and **series episode** players for Flutter, built 
 
 Extracted from production TikTok-style / binge-episode UX patterns (parked controller promote, adjacent warm-up, exclusive audio). Host apps inject playable data — **no backend client is included**.
 
+## Quick start
+
+```yaml
+dependencies:
+  flutter_feed_player: ^0.1.10
+  material_ui: ^1.0.0
+```
+
+Flutter `>=3.47.0` / Dart `^3.13.0`. Host widgets (`Scaffold`, `Colors`, …) import `package:material_ui/material_ui.dart`.
+
+```dart
+import 'package:flutter_feed_player/flutter_feed_player.dart';
+import 'package:material_ui/material_ui.dart';
+
+final controller = FeedPlayerController(
+  loader: (page) async => page == 1
+      ? [
+          FeedItem(
+            id: '1',
+            title: 'Clip',
+            episode: EpisodeItem(
+              episodeId: '1',
+              episodeNo: 1,
+              playUrl: 'https://cdn.example.com/clip.mp4',
+            ),
+          ),
+        ]
+      : const [],
+);
+
+// In the widget tree:
+FeedPlayer(controller: controller);
+```
+
+Dispose `controller` with the `State` that owns it. A paged loader, episode player, and custom chrome are in [Integration](#接入流程integration) below.
+
+## Why this package
+
+`video_player` plays one clip. A vertical feed also has to keep the next controller warm, silence every other clip, and survive a swipe without rebuilding the decoder. This package is that layer, plus the default short-video and episode chrome.
+
+| | `video_player` alone | `flutter_feed_player` |
+|--|----------------------|------------------------|
+| One video | Yes | Yes, via `video_player` |
+| Vertical feed with adjacent preload | You build the controller map | Park / promote, ~2s warm buffer |
+| One audible clip | You track focus | Exclusive unmute |
+| Episode ladder (HLS quality) | You rewrite URLs | `Auto` / `1080p` / `720p` / `480p` / `360p` |
+| Picture-in-picture, landscape fullscreen | Platform setup only | Optional, off by default |
+| Backend | — | None. You map your DTOs to `FeedItem` / `SeriesInfo` |
+
 ## Demo
 
 Vertical short-video feed: center play button, like and share actions, and a bottom seek bar.
@@ -77,14 +126,15 @@ FeedPlayerController / EpisodePlayerController   (loader 分页)
 
 ```yaml
 dependencies:
-  flutter_feed_player: ^0.1.8
+  flutter_feed_player: ^0.1.10
+  material_ui: ^1.0.0
 ```
 
 ```sh
 flutter pub get
 ```
 
-要求 Flutter `>=3.44.0` / Dart `^3.12.0`（Android 插件使用 Flutter 内置 Kotlin），以及 [`video_player`](https://pub.dev/packages/video_player) `^2.10.0`。iOS 插件同时支持 **Swift Package Manager**（`ios/flutter_feed_player/`）与 **CocoaPods**（同一套 Swift 源）。确保目标平台已按该插件文档完成配置（如 Android 网络权限、iOS ATS）。网络渐进式媒体需支持 **HTTP Range**（尤其 AVPlayer）。
+要求 Flutter `>=3.47.0` / Dart `^3.13.0`（Android 插件使用 Flutter 内置 Kotlin），以及 [`video_player`](https://pub.dev/packages/video_player) `^2.10.0`。UI 依赖 [`material_ui`](https://pub.dev/packages/material_ui)。iOS 插件同时支持 **Swift Package Manager**（`ios/flutter_feed_player/`）与 **CocoaPods**（同一套 Swift 源）。确保目标平台已按该插件文档完成配置（如 Android 网络权限、iOS ATS）。网络渐进式媒体需支持 **HTTP Range**（尤其 AVPlayer）。
 
 ### 2. 映射播放数据
 
@@ -117,6 +167,7 @@ flutter pub get
 
 ```dart
 import 'package:flutter_feed_player/flutter_feed_player.dart';
+import 'package:material_ui/material_ui.dart';
 
 FeedItem mapFeedDto(YourFeedDto dto) {
   return FeedItem(
@@ -170,6 +221,9 @@ SeriesInfo mapSeriesDto(YourSeriesDto dto, List<YourEpDto> page) {
 4. 挂载 `FeedPlayer`（默认 UI）或 `FeedPlayerView`（自定义 chrome）。
 
 ```dart
+import 'package:flutter_feed_player/flutter_feed_player.dart';
+import 'package:material_ui/material_ui.dart';
+
 class FeedPage extends StatefulWidget {
   const FeedPage({super.key});
 
@@ -259,6 +313,9 @@ class _FeedPageState extends State<FeedPage> {
 5. 挂载 `EpisodePlayer` 或 `EpisodePlayerView`。
 
 ```dart
+import 'package:flutter_feed_player/flutter_feed_player.dart';
+import 'package:material_ui/material_ui.dart';
+
 class SeriesPage extends StatefulWidget {
   const SeriesPage({super.key, required this.seriesId});
 
@@ -497,7 +554,9 @@ class MainActivity : FlutterActivity() {
 
 ### 8. 接入检查清单
 
-- [ ] `pubspec` 依赖 `flutter_feed_player`
+- [ ] Flutter `>=3.47.0` / Dart `^3.13.0`
+- [ ] `pubspec` 依赖 `flutter_feed_player: ^0.1.10` 与 `material_ui`
+- [ ] 页面 import `package:material_ui/material_ui.dart`（不要再用 `package:flutter/material.dart`）
 - [ ] DTO → `FeedItem` / `SeriesInfo` / `EpisodeItem`，且 `playUrl` 或 `assets` 可播
 - [ ] 目标平台支持该格式（见上方矩阵）；网络流支持 HTTP Range
 - [ ] `loader` 分页从 1 开始；耗尽返回空列表；`pageSize` 与接口一致
@@ -515,7 +574,12 @@ class MainActivity : FlutterActivity() {
 
 ## Quick start — feed
 
+Requires Flutter `>=3.47.0`. Import `package:material_ui/material_ui.dart` in the host page.
+
 ```dart
+import 'package:flutter_feed_player/flutter_feed_player.dart';
+import 'package:material_ui/material_ui.dart';
+
 final controller = FeedPlayerController(
   loader: (page) async {
     // Map your API (or mock) → List<FeedItem>
@@ -538,6 +602,9 @@ FeedPlayer(
 ## Quick start — episodes
 
 ```dart
+import 'package:flutter_feed_player/flutter_feed_player.dart';
+import 'package:material_ui/material_ui.dart';
+
 final controller = EpisodePlayerController(
   loader: (page) async => mockSeriesPage(page),
   pageSize: 10,
@@ -561,7 +628,7 @@ cd example
 flutter run
 ```
 
-Example home lists format filters available on the **current platform** (MP4 / HLS / MOV / M4V; plus WebM / DASH where supported). Samples include public network streams and a bundled WebM under `asset://assets/videos/…`. Demo pages expose grouped playback toggles (gestures, pull refresh/load-more, lock-forward, loop, auto-advance, picture-in-picture, landscape fullscreen) and compose chrome via `overlayBuilder`. The example Android activity and iOS `Info.plist` already include the picture-in-picture host setup.
+The example targets the same SDK as the package (Flutter `>=3.47.0`, `material_ui`). Example home lists format filters available on the **current platform** (MP4 / HLS / MOV / M4V; plus WebM / DASH where supported). Samples include public network streams and a bundled WebM under `asset://assets/videos/…`. Demo pages expose grouped playback toggles (gestures, pull refresh/load-more, lock-forward, loop, auto-advance, picture-in-picture, landscape fullscreen) and compose chrome via `overlayBuilder`. The example Android activity and iOS `Info.plist` already include the picture-in-picture host setup.
 
 ## Models
 
